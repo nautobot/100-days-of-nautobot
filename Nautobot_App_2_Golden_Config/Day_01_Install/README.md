@@ -205,6 +205,11 @@ If the imported database does not contain the `admin` user, create a superuser f
 
 ```shell
 docker exec -it nautobot-docker-compose-nautobot-1 nautobot-server createsuperuser
+Username: admin
+Email address: 
+Password: 
+Password (again): 
+Superuser created successfully.
 
 Look for **`nautobot_golden_config`** in that `Apply all migrations:` list — those are the Golden Config tables (Compliance Rules, Compliance Features, Settings, ConfigPlans, etc.) being created in this run.
 

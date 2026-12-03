@@ -29,6 +29,7 @@ nautobot_docker_compose:
 Then:
 
 ```
+$ poetry shell              # We have already installed poetry virtual environment, so we just need to enable the environment
 $ invoke build              # several minutes — builds the Nautobot 2.3.2 / py3.10 image
 $ invoke db-import          # loads the Scenario 1 starter SQL dump into the empty Postgres volume
 $ invoke debug              # second terminal: brings the stack online in the foreground
@@ -78,7 +79,7 @@ nautobot = "2.4.33"
 
 ### Edit `environments/Dockerfile`
 
-In the existing `RUN cd /source && poetry install ...` block, add the `poetry self add poetry-plugin-export` line so the build image gets the Poetry-2.x export plugin:
+Open ~/nautobot-docker-compose/environments/Dockerfile. In the existing `RUN cd /source && poetry install ...` block, add the `poetry self add poetry-plugin-export` line so the build image gets the Poetry-2.x export plugin:
 
 ```dockerfile
 RUN cd /source && \
@@ -104,6 +105,7 @@ nautobot_docker_compose:
 
 ```
 $ poetry lock
+$ poetry shell
 $ invoke stop
 $ docker pull ghcr.io/nautobot/nautobot:2.4.33-py3.12
 $ docker pull ghcr.io/nautobot/nautobot-dev:2.4.33-py3.12
@@ -197,7 +199,12 @@ Running docker compose command "exec nautobot nautobot-server post_upgrade"
 Performing database migrations...
 Operations to perform:
   Apply all migrations: admin, auth, circuits, cloud, constance, contenttypes, dcim, django_celery_beat, django_celery_results, extras, ipam, nautobot_golden_config, sessions, silk, social_django, taggit, tenancy, users, virtualization, wireless
+
 ```
+If the imported database does not contain the `admin` user, create a superuser from a second terminal while the Nautobot stack is running:
+
+```shell
+docker exec -it nautobot-docker-compose-nautobot-1 nautobot-server createsuperuser
 
 Look for **`nautobot_golden_config`** in that `Apply all migrations:` list — those are the Golden Config tables (Compliance Rules, Compliance Features, Settings, ConfigPlans, etc.) being created in this run.
 
